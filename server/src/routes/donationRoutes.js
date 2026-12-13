@@ -1,0 +1,12 @@
+import { Router } from 'express';
+import { listDonations, getDonation, createDonation, updateDonation, cancelDonation } from '../controllers/donationController.js';
+import { createRequest } from '../controllers/requestController.js';
+import { protect, allowRoles } from '../middleware/authMiddleware.js';
+const router = Router();
+router.get('/', listDonations);
+router.get('/:id', getDonation);
+router.post('/', protect, allowRoles('donor'), createDonation);
+router.patch('/:id', protect, allowRoles('donor'), updateDonation);
+router.delete('/:id', protect, allowRoles('donor'), cancelDonation);
+router.post('/:id/requests', protect, allowRoles('recipient'), createRequest);
+export default router;
