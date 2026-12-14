@@ -1,4 +1,4 @@
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useNavigate } from 'react-router';
 import { Sprout, LayoutDashboard, Search, PlusCircle, ClipboardList, Inbox, LogOut, Menu, X, Leaf } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useState } from 'react';

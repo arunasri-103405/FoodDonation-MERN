@@ -8,6 +8,7 @@ const donationSchema = new mongoose.Schema({
   pickupAddress: { type: String, required: true, trim: true, maxlength: 250 },
   city: { type: String, required: true, trim: true, maxlength: 80 },
   pickupBy: { type: Date, required: true },
+  images: { type: [String], default: [] },
   status: { type: String, enum: ['available', 'reserved', 'completed', 'cancelled'], default: 'available' },
   donor: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true }
 }, { timestamps: true });

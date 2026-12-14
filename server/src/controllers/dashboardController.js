@@ -4,9 +4,10 @@ import { asyncHandler } from '../utils/asyncHandler.js';
 
 export const summary = asyncHandler(async (req, res) => {
   if (req.user.role === 'donor') {
+    const availabilityFilter = { status: 'available', pickupBy: { $gt: new Date() } };
     const [total, available, requests] = await Promise.all([
       Donation.countDocuments({ donor: req.user._id }),
-      Donation.countDocuments({ donor: req.user._id, status: 'available' }),
+      Donation.countDocuments({ donor: req.user._id, ...availabilityFilter }),
       FoodRequest.countDocuments({ donation: { $in: await Donation.find({ donor: req.user._id }).distinct('_id') } })
     ]);
     return res.json({ summary: { totalDonations: total, availableDonations: available, requestsReceived: requests } });
