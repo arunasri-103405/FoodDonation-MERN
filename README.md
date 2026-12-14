@@ -1,77 +1,62 @@
-# FoodDonation — MERN Food Rescue Platform
+# FoodDonation
 
-FoodDonation is a full-stack food rescue platform that connects food donors, such as restaurants, shops and individuals, with recipient organisations and community members. It helps reduce food waste by making surplus food available to people who need it.
+FoodDonation is a MERN food-rescue application that helps restaurants, shops, individuals, and community organizations share surplus food. It provides a way for donors to publish food that is available for pickup and for recipients to find and request it.
 
 ## Features
 
-### Authentication and User Roles
-- User registration and login using JWT authentication.
-- Separate Donor and Recipient roles.
-- Protected routes and role-based access.
+### Donors
+- Register and sign in with a donor account.
+- Create donations with food details, quantity, pickup location, and deadline.
+- Attach up to three JPEG, PNG, or WEBP images to a donation.
+- View and edit their own available donations, including adding or removing images.
+- Cancel a donation or permanently delete it.
+- Review recipient requests; approving one reserves the donation and rejects other pending requests.
 
-### Donor Features
-- Create food donation listings.
-- Upload up to 3 food images per donation.
-- Edit, cancel and delete own donations.
-- View personal donation dashboard.
-- View incoming recipient requests.
-- Approve or reject donation requests.
+### Recipients
+- Register and sign in with a recipient account.
+- Browse available, unexpired donations and filter by food name/description, city, or category.
+- Request a donation and see pending, approved, rejected, or cancelled request status.
+- Request again when a previous request was rejected or cancelled and the donation is still available.
+- View pickup details only after the donor approves their request.
 
-### Recipient Features
-- Browse available food donations.
-- Search donations and filter results.
-- View donation details.
-- Request available food donations.
-- Track request status: Pending, Approved or Rejected.
-- View personal request history.
+## Technology
 
-### Additional Features
-- Responsive React interface.
-- Dashboard summaries.
-- Server-side input validation.
-- Centralized error handling.
-- Secure image upload validation.
-- Donation visibility and pickup-address privacy controls.
+- **MongoDB** with **Mongoose 9**
+- **Express 4** and **Node.js**
+- **React 18** with **Vite**
+- React Router 7, Axios, Multer, Sharp, JWT, and bcryptjs
 
-## Technology Stack
+## Architecture
 
-- **Frontend:** React 18, Vite, React Router 7, Axios
-- **Backend:** Node.js, Express.js
-- **Database:** MongoDB, Mongoose 9
-- **Authentication:** JWT, bcryptjs
-- **Image Upload:** Multer, Sharp
-- **Testing:** Node.js test runner and client tests
-
-## Application Architecture
+The client is a Vite React single-page application. It calls the Express JSON API; Mongoose stores users, donations, and food requests in MongoDB. Donor-uploaded images are stored on the server filesystem.
 
 ```text
-FoodDonation-MERN/
+.
 ├── client/
-│   ├── public/
-│   │   └── images/
-│   │       └── readme/
+│   ├── public/                 # Static client assets
 │   └── src/
-│       ├── components/
-│       ├── pages/
-│       ├── services/
-│       └── utils/
+│       ├── components/         # Shared UI, navigation, donation cards
+│       ├── context/            # Authentication state
+│       ├── pages/              # Login, dashboards, Discover, donations, requests
+│       ├── services/           # API client
+│       └── utils/              # Client helpers and unit tests
 ├── server/
 │   ├── src/
-│   │   ├── controllers/
-│   │   ├── middleware/
-│   │   ├── models/
-│   │   └── routes/
-│   ├── test/
-│   └── uploads/
+│   │   ├── config/             # MongoDB connection
+│   │   ├── controllers/        # API handlers
+│   │   ├── middleware/        # Authentication, uploads, error handling
+│   │   ├── models/             # Mongoose schemas
+│   │   ├── routes/             # Express route definitions
+│   │   └── utils/
+│   ├── test/                   # Node.js automated tests
+│   └── uploads/                # Runtime donor image storage (git-ignored)
 └── README.md
 ```
 
-The React frontend communicates with the Express REST API. The backend handles authentication, validation, donation management and request workflows. MongoDB stores application data through Mongoose models.
-
 ## Application Screenshots
 
-### Login
-![Login](client/public/images/readme/login.png)
+### Login & Registration
+![Login & Registration](client/public/images/readme/login.png)
 
 ### Donor Dashboard
 ![Donor Dashboard](client/public/images/readme/donor-dashboard.png)
@@ -79,8 +64,8 @@ The React frontend communicates with the Express REST API. The backend handles a
 ### Add Donation
 ![Add Donation](client/public/images/readme/add-donation.png)
 
-### Discover Donations
-![Discover Donations](client/public/images/readme/discover.png)
+### Discover Available Food
+![Discover Available Food](client/public/images/readme/discover.png)
 
 ### Incoming Requests
 ![Incoming Requests](client/public/images/readme/incoming-requests.png)
@@ -93,160 +78,162 @@ The React frontend communicates with the Express REST API. The backend handles a
 
 ## Prerequisites
 
-- Node.js 20.19 or later
-- npm
-- MongoDB Atlas account or local MongoDB
-- Git
+- Node.js **20.19 or newer** and npm
+- MongoDB (Atlas or local)
+- A MongoDB replica set or sharded cluster for request approval transactions. A standalone local MongoDB server does not support this operation.
 
-## Setup and Installation
+## Setup
 
-### 1. Clone the repository
+### 1. Configure the backend
 
-```bash
-git clone https://github.com/arunasri-103405/FoodDonation-MERN.git
-cd FoodDonation-MERN
-```
-
-### 2. Configure the backend
+From the project root, copy the example environment file:
 
 ```powershell
-cd server
-Copy-Item .env.example .env
+Copy-Item server\.env.example server\.env
 ```
 
-Edit `server/.env` and configure:
+Set these variables in `server/.env`. Use your own MongoDB connection string and a newly generated, long random JWT secret; do not commit `.env`.
 
-```env
+```dotenv
 PORT=5000
-MONGO_URI=your_mongodb_connection_string
-JWT_SECRET=your_long_random_secret
+NODE_ENV=development
+MONGO_URI=<replica-set-enabled MongoDB connection string>
+JWT_SECRET=<long random secret>
+CLIENT_URL=http://localhost:5173
 ```
 
-Use your own MongoDB connection string and a strong random JWT secret. Never commit your `.env` file.
+For Atlas, use the connection string for a deployment that supports transactions and configure its database user and network access. For local MongoDB, configure a replica set before using donor approval.
 
-### 3. Install and run the backend
+Install dependencies and start the API:
 
 ```powershell
+Set-Location server
 npm.cmd install
 npm.cmd run dev
 ```
 
-The backend API runs at:
+The API listens on port `5000` by default. Its health endpoint is `http://localhost:5000/api/health`.
 
-`http://localhost:5000`
+### 2. Configure and run the frontend
 
-Health check:
-
-`http://localhost:5000/api/health`
-
-Keep the backend terminal running.
-
-### 4. Configure and run the frontend
-
-Open a second terminal from the project root:
+Open a second terminal at the project root:
 
 ```powershell
-cd client
-Copy-Item .env.example .env
+Copy-Item client\.env.example client\.env
+Set-Location client
 npm.cmd install
 npm.cmd run dev
 ```
 
-Open the Vite URL shown in the terminal, normally:
+`VITE_API_URL` defaults to `http://localhost:5000/api`. Open the Vite URL printed in the terminal (normally `http://localhost:5173`).
 
-`http://localhost:5173`
+For a production client bundle, run `npm.cmd run build` from `client`. The backend can be started with `npm.cmd start` from `server`.
 
-**Windows PowerShell note:** Use `npm.cmd` if PowerShell blocks the `npm` command because of execution policy settings.
+## API overview
 
-## Main Application Workflows
+Protected endpoints require `Authorization: Bearer <token>`. Public donation listing is limited to available donations whose pickup deadline has not passed. `GET /api/donations` accepts optional `q`, `city`, and `foodType` query parameters.
 
-1. Register and log in as a Donor.
-2. Create a food donation with details and optional images.
-3. Register and log in using a separate Recipient account.
-4. Browse available donations through Discover.
-5. Search and filter available food.
-6. Submit a request for a donation.
-7. Log in as the Donor and open Incoming Requests.
-8. Approve or reject the recipient's request.
-9. Check the updated request status from the Recipient account.
+| Method and path | Access | Purpose |
+|---|---|---|
+| `POST /api/auth/register` | Public | Register a donor or recipient |
+| `POST /api/auth/login` | Public | Sign in and receive a JWT |
+| `GET /api/auth/me` | Authenticated | Get the current user |
+| `GET /api/donations` | Public | Browse and filter available donations |
+| `GET /api/donations/:id` | Public; optional authentication | Get donation details; pickup address is restricted |
+| `GET /api/donations/my` | Donor | List the signed-in donor's donations |
+| `POST /api/donations` | Donor | Create a donation; accepts multipart fields and optional `images` files |
+| `PATCH /api/donations/:id` | Owning donor | Edit an available donation and its images |
+| `POST /api/donations/:id/cancel` | Owning donor | Cancel an available donation |
+| `DELETE /api/donations/:id` | Owning donor | Cancel an available donation |
+| `DELETE /api/donations/:id/permanent` | Owning donor | Permanently delete a donation and its requests |
+| `POST /api/donations/:id/requests` | Recipient | Request an available donation |
+| `GET /api/requests/mine` | Authenticated | List requests submitted by the current recipient |
+| `GET /api/requests/received` | Authenticated | List requests for donations owned by the current user |
+| `PATCH /api/requests/:id/status` | Owning donor | Approve or reject a pending request |
+| `GET /api/dashboard/summary` | Authenticated | Get dashboard counts |
+| `GET /api/health` | Public | Check API health |
 
-## API Overview
+Image uploads accept at most three images, 5 MB each, in JPEG, PNG, or WEBP format.
 
-### Authentication
-- `POST /api/auth/register`
-- `POST /api/auth/login`
-- `GET /api/auth/me`
+## Tests and verification
 
-### Donations
-- `GET /api/donations`
-- `GET /api/donations/my`
-- `GET /api/donations/:id`
-- `POST /api/donations`
-- `PATCH /api/donations/:id`
-- `DELETE /api/donations/:id`
+Run the backend tests from `server`:
 
-### Requests
-- `POST /api/donations/:id/requests`
-- `GET /api/requests/mine`
-- `GET /api/requests/received`
-- `PATCH /api/requests/:id/status`
+```powershell
+Set-Location server
+node --test
+```
 
-### Dashboard
-- `GET /api/dashboard/summary`
+Run the available client unit tests and production build from `client`:
 
-Protected endpoints require a valid JWT bearer token.
+```powershell
+Set-Location client
+node --test src/utils/requestStatus.test.js
+npm.cmd run build
+```
 
-## Testing and Verification
+Check dependencies with `npm.cmd audit` from each of the `server` and `client` directories.
 
-Latest recorded verification results:
+**Verified in the current working tree:** backend tests passed **32/32**; client unit tests passed **3/3**; the client production build succeeded; `npm audit` reported **0 vulnerabilities** for both server and client. The backend tests are automated tests and do not connect to a live MongoDB deployment. Browser end-to-end testing has not been verified.
 
-- **Backend:** 32/32 tests passed.
-- **Frontend:** 3/3 tests passed.
-- **Production build:** Passed.
-- **Dependency audit:** No vulnerabilities reported in the recorded audits.
-- **Git whitespace validation:** `git diff --check` passed.
+## AI Development Experience
 
-Manual workflow verification included donation creation, image upload, Discover search, recipient requests, donor approval/rejection and updated request status.
+The following examples describe Code0-assisted work in this project. Verification is stated only where it was recorded; automated tests run with mocked data are not live service or database tests.
 
-The MongoDB transaction workflow has not yet been verified through a live replica-set integration test.
+### 1. Food image uploads and donation image management
 
-## AI Development Experience — Code0
+- **Task:** Add image uploads to donor donations.
+- **How Code0 assisted:** Implemented upload limits and JPEG/PNG/WEBP content validation, donor authorization, image URL storage, and the frontend selection, preview, removal, and submission flow.
+- **What I independently verified:** I manually uploaded a food image and confirmed that it appeared on the donor dashboard.
+- **Outcome:** The manual upload check confirmed the image appeared in the donor workflow. The automated upload and donation-management tests are included in the backend suite, which passed 32/32; the client production build succeeded.
+- **Relevant files:** `server/src/middleware/uploadMiddleware.js`, `server/src/routes/donationRoutes.js`, `server/src/controllers/donationController.js`, `server/src/models/Donation.js`, `server/test/uploadSecurity.test.js`, `server/test/donationManagement.test.js`, `client/src/pages/NewDonation.jsx`, `client/src/components/DonationCard.jsx`, `client/src/services/api.js`.
 
-Code0 VS Code Extension was used during development to assist with implementation, debugging, testing and code improvements. The generated changes were reviewed and tested independently.
+### 2. Discover search and filter behavior
 
-### 1. Food Image Upload Implementation
-- **Code0 assistance:** Implemented image upload handling, file validation, upload limits and frontend image previews.
-- **Independent verification:** Uploaded a food image through the donation form and checked its display on the dashboard.
-- **Outcome:** Food donation image upload functionality was implemented and manually verified.
+- **Task:** Restore Discover search and filters and make search return matching donations.
+- **How Code0 assisted:** Connected food-name and city inputs to the API, implemented case-insensitive title and description matching, and made Clear Filters request results with cleared values.
+- **What I independently verified:** I manually verified that Discover search automatically filters donations as I type.
+- **Outcome:** Automated tests cover “Cakes,” “apples,” a nonexistent search term, category filtering, and unfiltered results. The client production build succeeded.
+- **Relevant files:** `client/src/pages/Discover.jsx`, `client/src/styles.css`, `client/src/services/api.js`, `server/src/controllers/donationController.js`, `server/test/donationVisibility.test.js`.
 
-### 2. Discover Search and Filtering
-- **Code0 assistance:** Implemented search and filtering integration between the React frontend and backend API.
-- **Independent verification:** Tested automatic search, category filtering and clearing filters.
-- **Outcome:** Search and filtering functionality worked in manual checks and automated tests.
+### 3. Request lifecycle, pickup privacy, and concurrent approval
 
-### 3. Donation Request Workflow and Privacy
-- **Code0 assistance:** Helped implement request approval/rejection, donation reservation logic and pickup-address access controls.
-- **Independent verification:** Tested donor and recipient accounts, request submission, approval, rejection and updated request status.
-- **Outcome:** The request workflow was implemented and manually verified. Live MongoDB transaction integration testing remains outstanding.
+- **Task:** Protect pickup-address privacy and prevent multiple requests from reserving the same donation.
+- **How Code0 assisted:** Implemented transactional approval and reservation, rejected competing pending requests, added request retry rules, and limited pickup-address visibility to donors and approved recipients.
+- **What I independently verified:** I manually tested recipient registration and login, submitting requests, donor approval and rejection, approved status, and reserved donations disappearing from Discover.
+- **Outcome:** The manual workflow and automated backend tests cover the request lifecycle. The automated tests mock transaction behavior; no integration test has verified MongoDB transactions against a live replica-set deployment.
+- **Relevant files:** `server/src/controllers/requestController.js`, `server/src/controllers/donationController.js`, `server/test/requestWorkflow.test.js`, `server/test/donationVisibility.test.js`, `client/src/pages/Dashboard.jsx`, `client/src/utils/requestStatus.js`, `client/src/utils/requestStatus.test.js`.
 
-### 4. Dependency Upgrades and Compatibility
-- **Code0 assistance:** Assisted with dependency upgrades and compatibility fixes for Mongoose and React Router.
-- **Independent verification:** Ran backend tests, frontend tests, dependency audits and the production build.
-- **Outcome:** Tests and build passed after the upgrades.
+### 4. Dependency security and compatibility upgrades
 
-### 5. Login Investigation and Authentication Tests
-- **Code0 assistance:** Investigated the reported login issue and helped add authentication controller tests.
-- **Independent verification:** Reviewed the login API response and tested successful login, incorrect password and unknown-account scenarios.
-- **Outcome:** Authentication tests passed. The original reported UI issue was not reproduced conclusively, so no unconfirmed fix is claimed.
+- **Task:** Upgrade vulnerable or outdated server and client routing dependencies while preserving compatibility.
+- **How Code0 assisted:** Upgraded Mongoose to 9.13.4 and React Router packages to 7.18.7, adapting the Mongoose save hook, update options, and router imports.
+- **What I independently verified:** I selected the target versions and provided the local Node.js version information. The recorded test, audit, and build checks were run during development, not as separate deployment checks.
+- **Outcome:** Backend tests passed 32/32, client tests passed 3/3, the production build succeeded, and server and client audits each reported zero vulnerabilities. No deployment-environment test is recorded.
+- **Relevant files:** `server/package.json`, `server/package-lock.json`, `server/src/models/User.js`, `server/src/controllers/requestController.js`, `server/test/requestWorkflow.test.js`, `client/package.json`, `client/package-lock.json`, `client/src/App.jsx`, `client/src/components/ProtectedRoute.jsx`, `client/src/components/Shell.jsx`, `client/src/main.jsx`, `client/src/pages/AuthPage.jsx`.
 
-## Security Measures
+### 5. Login failure investigation and test coverage
 
-- Password hashing using bcryptjs.
-- JWT-based authentication.
-- Role-based authorization.
-- Ownership checks for donation management.
-- Server-side request validation.
-- Image file type and actual image content validation.
-- Image size, count and dimension limits.
-- Pickup-address privacy controls.
-- Centralized error handling.
+- **Task:** Investigate why the frontend displayed an invalid-credentials message despite a successful login response.
+- **How Code0 assisted:** Traced the login response through the backend controller and frontend authentication context, then added tests for successful login, an incorrect password, and an unknown account.
+- **What I independently verified:** I reported that Atlas connected and the login endpoint returned HTTP 200 while the frontend still displayed an error. No existing database records were changed.
+- **Outcome:** The inspected backend response shape matches what the frontend expects, but the reported UI failure was not reproduced from the available code. No confirmed application-code fix was made. The automated controller tests use mocked users and do not test a real account or database.
+- **Relevant files:** `server/src/controllers/authController.js`, `server/src/models/User.js`, `server/test/authController.test.js`, `client/src/context/AuthContext.jsx`, `client/src/pages/AuthPage.jsx`.
+
+## Security measures
+
+- Passwords are hashed with bcryptjs; authenticated sessions use JWTs.
+- Backend middleware checks authentication, roles, and donation ownership for protected operations.
+- Helmet security headers, configured CORS, centralized error handling, and rate limits are enabled.
+- Image uploads have file count and size limits, MIME and image-content validation, and generated filenames.
+- Public donation responses omit pickup addresses; only the donor and a recipient with an approved request can access them.
+- Request approval uses a MongoDB transaction and conditional updates to avoid reserving a donation for more than one request.
+
+Uploaded images are served as static files from `/uploads`; the image URLs are public. Use persistent storage in deployments where the server filesystem is ephemeral.
+
+## Known limitations
+
+- Approval transactions require a MongoDB replica set or sharded cluster.
+- Uploaded images use local disk storage and are not private; production deployments may need persistent or external storage and access controls.
+- Automated tests do not replace live MongoDB transaction testing or browser end-to-end testing.
+- The project does not provide email verification, password reset, chat, maps, payments, or delivery tracking.
